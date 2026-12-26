@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Coral rounded play-vault mark -->
+    <path
+        android:fillColor="#FF3B5C"
+        android:pathData="M34,30h40c6.6,0 12,5.4 12,12v24c0,6.6 -5.4,12 -12,12H34c-6.6,0 -12,-5.4 -12,-12V42c0,-6.6 5.4,-12 12,-12z" />
+    <!-- Download arrow + play chevron combined -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,67l-12,-13h7.5V41h9v13H66L54,67z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,70h28v3.5H40z" />
+</vector>
