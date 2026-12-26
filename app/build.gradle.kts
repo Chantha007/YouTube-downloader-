@@ -21,8 +21,10 @@ android {
             useSupportLibrary = true
         }
 
-        ndk {
-            abiFilters += listOf("x86", "x86_64", "armeabi-v7a", "arm64-v8a")
+        if (project.findProperty("enableAbiSplits") != "true") {
+            ndk {
+                abiFilters += listOf("x86", "x86_64", "armeabi-v7a", "arm64-v8a")
+            }
         }
     }
 
