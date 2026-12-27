@@ -141,6 +141,29 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
+## Deploy on Vercel (TubeVault Web)
+
+This repository also includes a zero-dependency web companion app ready for **Vercel** (`vercel.json`, `public/`, `api/`):
+
+- **Play & Preview:** Loads public YouTube metadata via `/api/oembed` and plays videos inside the privacy-enhanced `youtube-nocookie.com` player; plays & downloads direct media URLs (`.mp4`, `.webm`, `.mp3`, `.m4a`).
+- **Local Player:** Drag & drop local video/audio files to play 100% locally in your browser with speed controls (`0.5x`–`2x`), loop, PiP, and keyboard shortcuts.
+- **Android & Wi-Fi Companion:** Download links for the Android APK and setup instructions for the phone's Wi-Fi Web Access dashboard.
+
+> **Note on Vercel limits:** Vercel serverless functions cannot bundle Python `yt-dlp` / FFmpeg binaries or store background downloads on disk, so full offline YouTube downloading runs in the **TubeVault Android app** (and its built-in Wi-Fi Web Access server).
+
+### Deploy Steps
+1. Go to [vercel.com/new](https://vercel.com/new) and import `Chantha007/YouTube-downloader-`.
+2. Keep the Root Directory as `./` — `vercel.json` automatically configures `outputDirectory: "public"` and exposes `/api/health` and `/api/oembed`.
+3. Click **Deploy** (no environment variables or build command required).
+
+### Local Web Test
+```bash
+npm test
+npm run dev
+```
+
+---
+
 ## Permissions
 
 | Permission | Purpose |

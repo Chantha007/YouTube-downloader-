@@ -1,0 +1,14 @@
+{
+  "name": "tubevault-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TubeVault Web companion app & serverless oEmbed preview deployed on Vercel alongside the Android app.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "npx --yes serve public -l 3000"
+  }
+}

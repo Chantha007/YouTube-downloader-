@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubeVault Web — Video Player, Preview &amp; Android Companion</title>
+  <meta name="description" content="Play YouTube videos in a privacy-enhanced embed player, play local video/audio files offline in your browser, or connect to the TubeVault Android app over Wi-Fi." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16l-6-6h4V4h4v6h4l-6 6zm-7 2h14v2H5v-2z"/></svg>
+        </div>
+        <div>
+          <h1>TubeVault Web</h1>
+          <div class="subtitle">Browser Player · Metadata Preview · Android Companion</div>
+        </div>
+      </div>
+      <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Online</span></span>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="stream" role="tab">Play &amp; Preview</button>
+      <button class="tab-btn" data-tab="local" role="tab">Local Player</button>
+      <button class="tab-btn" data-tab="android" role="tab">Android &amp; Wi-Fi</button>
+    </nav>
+
+    <!-- TAB 1: PLAY & PREVIEW -->
+    <section id="tab-stream">
+      <div class="card">
+        <form id="urlForm" class="row">
+          <input
+            id="urlInput"
+            class="grow"
+            type="url"
+            placeholder="Paste a YouTube link or direct .mp4 / .webm / .mp3 URL…"
+            required
+          />
+          <button id="pasteBtn" class="btn btn-secondary" type="button">Paste</button>
+          <button id="loadBtn" class="btn btn-primary" type="submit">Load Video</button>
+        </form>
+        <div id="urlError" class="error-box hidden"></div>
+        <div class="notice notice-info">
+          <span>
+            YouTube links load metadata via <code>/api/oembed</code> and play inside the privacy-enhanced YouTube player. Direct media URLs (<code>.mp4</code>, <code>.webm</code>, <code>.mp3</code>, <code>.m4a</code>) play and download directly. For full offline YouTube downloads, use the <b>TubeVault Android app</b> (see the <i>Android &amp; Wi-Fi</i> tab).
+          </span>
+        </div>
+      </div>
+
+      <div id="streamPreviewCard" class="card hidden">
+        <div id="streamStage"></div>
+        <div class="meta-bar">
+          <div class="row" style="min-width:0; flex:1;">
+            <img id="streamThumb" class="meta-thumb hidden" alt="Thumbnail" />
+            <div style="min-width:0;">
+              <div id="streamTitle" class="meta-title"></div>
+              <div id="streamAuthor" class="subtitle"></div>
+            </div>
+          </div>
+          <div class="row">
+            <a id="streamDownloadBtn" class="btn btn-primary btn-sm hidden" href="#" target="_blank" rel="noopener">Download File</a>
+            <a id="streamExternalBtn" class="btn btn-secondary btn-sm hidden" href="#" target="_blank" rel="noopener">Open Source</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="historyCard" class="card hidden">
+        <div class="row" style="justify-content:space-between;">
+          <h3>Recent Links</h3>
+          <button id="clearHistoryBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+        </div>
+        <div id="historyList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LOCAL MEDIA PLAYER -->
+    <section id="tab-local" class="hidden">
+      <div class="card">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose local video or audio files">
+          <h2 style="margin-bottom:4px;">Drop video or audio files here</h2>
+          <p class="subtitle">or click to browse · Plays 100% locally in your browser (nothing is uploaded)</p>
+          <p class="subtitle" style="margin-top:8px; font-size:12px;">Supports MP4, WebM, MKV, MOV, MP3, M4A, OGG, WAV</p>
+          <input id="localFileInput" type="file" accept="video/*,audio/*" multiple class="hidden" />
+        </div>
+      </div>
+
+      <div id="localPlayerCard" class="card hidden">
+        <div id="localStage"></div>
+        <div class="meta-bar">
+          <div style="min-width:0;">
+            <div id="localTitle" class="meta-title"></div>
+            <div id="localMeta" class="subtitle"></div>
+          </div>
+          <div class="chips">
+            <span class="subtitle">Speed:</span>
+            <button class="chip" data-speed="0.5" type="button">0.5x</button>
+            <button class="chip active" data-speed="1" type="button">1x</button>
+            <button class="chip" data-speed="1.25" type="button">1.25x</button>
+            <button class="chip" data-speed="1.5" type="button">1.5x</button>
+            <button class="chip" data-speed="2" type="button">2x</button>
+            <button id="localLoopBtn" class="chip" type="button">Loop</button>
+            <button id="localPipBtn" class="chip hidden" type="button">PiP</button>
+          </div>
+        </div>
+        <div class="subtitle" style="margin-top:10px; font-size:12px;">
+          Shortcuts: <code>Space</code> Play/Pause · <code>←</code>/<code>→</code> Seek ±10s · <code>M</code> Mute · <code>F</code> Fullscreen
+        </div>
+      </div>
+
+      <div id="localQueueCard" class="card hidden">
+        <div class="row" style="justify-content:space-between;">
+          <h3>Playlist</h3>
+          <button id="clearLocalBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+        </div>
+        <div id="localQueueList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ANDROID APP & WI-FI WEB ACCESS -->
+    <section id="tab-android" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Get the TubeVault Android App</h2>
+          <p class="subtitle" style="margin-bottom:14px;">
+            Full HD/4K downloading, audio extraction (MP3/M4A/OPUS), background queue, Media3 ExoPlayer with PiP &amp; gestures, and Room offline library.
+          </p>
+          <div class="row">
+            <a class="btn btn-primary" href="https://github.com/Chantha007/YouTube-downloader-/actions" target="_blank" rel="noopener">
+              Download APK (GitHub Actions)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Chantha007/YouTube-downloader-" target="_blank" rel="noopener">
+              Source Code
+            </a>
+          </div>
+          <p class="subtitle" style="margin-top:12px; font-size:12px;">
+            Pick the latest green <b>Android CI Build</b> run → scroll to <b>Artifacts</b> → download <code>TubeVault-debug-APKs</code> → install <code>app-arm64-v8a-debug.apk</code>.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Why Full Downloads Run on Android</h2>
+          <p class="subtitle" style="margin-bottom:10px;">
+            Vercel serverless functions are designed for fast stateless web APIs — they cannot bundle Python <code>yt-dlp</code> + FFmpeg binaries, persist a video library on disk, or bypass datacenter IP restrictions from YouTube.
+          </p>
+          <div class="notice">
+            <span>
+              To download and stream full HD videos from your PC browser, enable <b>Web Access (Wi-Fi)</b> inside the TubeVault Android app — your phone becomes the local server on your Wi-Fi!
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Use Your Phone's Wi-Fi Web Dashboard</h2>
+        <ol class="steps" style="margin-top:10px;">
+          <li>Install and open <b>TubeVault</b> on your Android phone.</li>
+          <li>Connect your phone and PC (or tablet) to the <b>same Wi-Fi network</b> (or phone hotspot).</li>
+          <li>Tap the <b>globe icon</b> in the top-right of the <b>Fetch</b> tab (or open <b>Settings → Browser Access (Wi-Fi)</b>) and toggle it <b>ON</b>.</li>
+          <li>Open the displayed LAN address (e.g. <code>http://192.168.1.42:8080</code>) in a new browser tab and enter the <b>6-digit PIN</b> shown on your phone.</li>
+        </ol>
+        <div class="row" style="margin-top:14px;">
+          <input id="lanUrlInput" class="grow" type="url" placeholder="http://192.168.1.42:8080" />
+          <button id="openLanBtn" class="btn btn-primary" type="button">Open Phone Dashboard</button>
+        </div>
+        <p class="subtitle" style="margin-top:8px; font-size:12px;">
+          Note: Because Vercel serves over <code>https://</code>, opening your phone's <code>http://</code> LAN dashboard in a new tab works in every browser without mixed-content blocking.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      Only download media you own or have permission to save (Creative Commons, public domain, or personal uploads). DRM-protected streams are never bypassed.<br />
+      TubeVault · <a href="https://github.com/Chantha007/YouTube-downloader-" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

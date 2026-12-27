@@ -15,3 +15,5 @@
 *.keystore
 *.jks
 local.properties
+.vercel
+node_modules
