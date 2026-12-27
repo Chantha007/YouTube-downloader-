@@ -42,12 +42,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
 import com.chantha.tubevault.BuildConfig
 import com.chantha.tubevault.domain.model.AudioFormat
 import com.chantha.tubevault.domain.model.ThemeMode
 import com.chantha.tubevault.domain.model.VideoContainer
 import com.chantha.tubevault.domain.model.VideoQualityPreset
 import com.chantha.tubevault.domain.model.YtDlpChannel
+import com.chantha.tubevault.service.WebServerService
+import com.chantha.tubevault.ui.components.WebAccessCard
 import kotlin.math.roundToInt
 
 @Composable
@@ -57,6 +60,8 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val isUpdating by viewModel.isUpdatingEngine.collectAsStateWithLifecycle()
+    val serverState by WebServerService.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         viewModel.messages.collect { onShowMessage(it) }
@@ -80,6 +85,30 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+
+        // Browser / Wi-Fi Web Access
+        item {
+            WebAccessCard(
+                settings = settings,
+                serverState = serverState,
+                onToggleServer = { enabled ->
+                    if (enabled) {
+                        WebServerService.start(context, settings.webAccessPort)
+                    } else {
+                        WebServerService.stop(context)
+                    }
+                },
+                onSelectPort = { port ->
+                    viewModel.setWebAccessPort(port)
+                    if (serverState.isRunning) {
+                        WebServerService.start(context, port)
+                    }
+                },
+                onToggleRequirePin = viewModel::setWebAccessRequirePin,
+                onRegeneratePin = viewModel::regenerateWebAccessPin,
+                onShowMessage = onShowMessage
+            )
         }
 
         // Download Defaults

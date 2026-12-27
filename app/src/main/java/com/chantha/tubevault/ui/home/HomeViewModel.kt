@@ -41,7 +41,7 @@ sealed interface HomeEvent {
 class HomeViewModel(
     private val appContext: Context,
     private val downloadRepository: DownloadRepository,
-    settingsDataStore: SettingsDataStore
+    private val settingsDataStore: SettingsDataStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -57,6 +57,19 @@ class HomeViewModel(
     val settings: StateFlow<AppSettings> =
         settingsDataStore.settingsFlow
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppSettings())
+
+    fun setWebAccessPort(port: Int) = viewModelScope.launch {
+        settingsDataStore.updateWebAccessPort(port)
+    }
+
+    fun setWebAccessRequirePin(required: Boolean) = viewModelScope.launch {
+        settingsDataStore.updateWebAccessRequirePin(required)
+    }
+
+    fun regenerateWebAccessPin() = viewModelScope.launch {
+        val pin = settingsDataStore.regenerateWebAccessPin()
+        _events.emit(HomeEvent.ShowMessage("New Web Access PIN: $pin"))
+    }
 
     fun onUrlChange(value: String) {
         _uiState.update { it.copy(urlInput = value, errorMessage = null) }

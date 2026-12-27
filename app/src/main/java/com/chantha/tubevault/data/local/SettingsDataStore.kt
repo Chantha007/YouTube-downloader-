@@ -41,6 +41,9 @@ class SettingsDataStore(private val context: Context) {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val YTDLP_CHANNEL = stringPreferencesKey("ytdlp_channel")
         val YTDLP_VERSION = stringPreferencesKey("ytdlp_version")
+        val WEB_ACCESS_PORT = intPreferencesKey("web_access_port")
+        val WEB_ACCESS_REQUIRE_PIN = booleanPreferencesKey("web_access_require_pin")
+        val WEB_ACCESS_PIN = stringPreferencesKey("web_access_pin")
     }
 
     val settingsFlow: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
@@ -70,7 +73,10 @@ class SettingsDataStore(private val context: Context) {
             ytDlpChannel = prefs[Keys.YTDLP_CHANNEL]
                 ?.let { runCatching { YtDlpChannel.valueOf(it) }.getOrNull() }
                 ?: YtDlpChannel.STABLE,
-            ytDlpVersion = prefs[Keys.YTDLP_VERSION] ?: "Bundled"
+            ytDlpVersion = prefs[Keys.YTDLP_VERSION] ?: "Bundled",
+            webAccessPort = (prefs[Keys.WEB_ACCESS_PORT] ?: 8080).coerceIn(1024, 65535),
+            webAccessRequirePin = prefs[Keys.WEB_ACCESS_REQUIRE_PIN] ?: true,
+            webAccessPin = prefs[Keys.WEB_ACCESS_PIN] ?: ""
         )
     }
 
@@ -136,5 +142,24 @@ class SettingsDataStore(private val context: Context) {
 
     suspend fun updateYtDlpVersion(version: String) {
         context.settingsDataStore.edit { it[Keys.YTDLP_VERSION] = version }
+    }
+
+    suspend fun updateWebAccessPort(port: Int) {
+        context.settingsDataStore.edit { it[Keys.WEB_ACCESS_PORT] = port.coerceIn(1024, 65535) }
+    }
+
+    suspend fun updateWebAccessRequirePin(required: Boolean) {
+        context.settingsDataStore.edit { it[Keys.WEB_ACCESS_REQUIRE_PIN] = required }
+    }
+
+    suspend fun updateWebAccessPin(pin: String) {
+        context.settingsDataStore.edit { it[Keys.WEB_ACCESS_PIN] = pin.trim() }
+    }
+
+    suspend fun regenerateWebAccessPin(): String {
+        val random = java.security.SecureRandom()
+        val pin = (100_000 + random.nextInt(900_000)).toString()
+        context.settingsDataStore.edit { it[Keys.WEB_ACCESS_PIN] = pin }
+        return pin
     }
 }

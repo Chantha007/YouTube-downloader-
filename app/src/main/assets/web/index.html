@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TubeVault Web Access</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #13161f;
+      --surface-high: #1b202c;
+      --surface-highest: #252b3b;
+      --border: #262c3b;
+      --text: #f3f5fa;
+      --muted: #9aa3b5;
+      --primary: #ff3b5c;
+      --primary-dark: #e02848;
+      --primary-soft: rgba(255, 59, 92, 0.16);
+      --emerald: #2dd4bf;
+      --emerald-soft: rgba(45, 212, 191, 0.15);
+      --error: #ff6b6b;
+      --error-soft: rgba(255, 107, 107, 0.15);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: radial-gradient(circle at top center, rgba(255, 59, 92, 0.12), transparent 360px), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 64px; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      display: grid; place-items: center; box-shadow: 0 8px 24px rgba(255, 59, 92, 0.3);
+    }
+    .logo svg { width: 22px; height: 22px; fill: #fff; }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .header-meta { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--emerald-soft); color: var(--emerald);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--surface); padding: 6px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease; display: inline-flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .badge {
+      background: rgba(0, 0, 0, 0.28); color: #fff; font-size: 11px;
+      padding: 1px 7px; border-radius: 999px; min-width: 20px;
+    }
+
+    /* Cards & Inputs */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    input[type="text"], input[type="url"], input[type="password"], input[type="search"] {
+      width: 100%; background: var(--surface-high); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; font-size: 15px; outline: none; transition: border 0.15s;
+    }
+    input:focus { border-color: var(--primary); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px;
+      font-weight: 600; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: var(--surface-high); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-highest); }
+    .btn-danger { background: var(--error-soft); color: var(--error); border: 1px solid rgba(255,107,107,0.3); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      background: var(--surface-high); color: var(--muted);
+      border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip.active { background: var(--primary-soft); color: #ffd9df; border-color: var(--primary); }
+
+    .error-box {
+      margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+      background: var(--error-soft); color: var(--error); font-size: 13px;
+      border: 1px solid rgba(255,107,107,0.28);
+    }
+
+    /* Preview & Media Grid */
+    .preview {
+      display: grid; grid-template-columns: 280px 1fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 720px) { .preview { grid-template-columns: 1fr; } }
+
+    .thumb-wrap {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+      background: var(--surface-high); display: grid; place-items: center; color: var(--muted);
+    }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .duration {
+      position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,0.8);
+      color: #fff; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 6px;
+    }
+
+    .section-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 14px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .toggles { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .toggles label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    /* Queue & Library lists */
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: grid; grid-template-columns: 132px 1fr auto; gap: 14px; align-items: center;
+    }
+    @media (max-width: 680px) {
+      .item-card { grid-template-columns: 1fr; }
+      .item-actions { justify-content: flex-start !important; }
+    }
+    .item-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; word-break: break-word; }
+    .item-meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .status-tag {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: var(--surface-highest); color: var(--text);
+    }
+    .status-DOWNLOADING, .status-PREPARING, .status-MERGING { background: var(--primary-soft); color: #ffb3c0; }
+    .status-FAILED { background: var(--error-soft); color: var(--error); }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .progress-bar {
+      width: 100%; height: 6px; background: var(--surface-highest); border-radius: 999px;
+      overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #ff7a90); transition: width 0.3s ease; }
+
+    .empty {
+      text-align: center; padding: 48px 20px; color: var(--muted);
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+    }
+
+    /* PIN Overlay */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(8px); display: grid; place-items: center; padding: 20px; z-index: 100;
+    }
+    .pin-card {
+      width: 100%; max-width: 380px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px; padding: 26px; text-align: center;
+    }
+    .pin-input { text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: 700; margin: 16px 0 12px; }
+
+    /* Player Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
+      display: grid; place-items: center; padding: 16px; z-index: 90;
+    }
+    .modal-inner {
+      width: 100%; max-width: 920px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 12px;
+    }
+    .modal-media { width: 100%; background: #000; display: grid; place-items: center; padding: 0; }
+    video { width: 100%; max-height: 70vh; background: #000; display: block; }
+    audio { width: 100%; padding: 28px 20px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--surface-highest); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45); z-index: 120;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- PIN Lock Screen -->
+  <div id="authOverlay" class="overlay hidden">
+    <div class="pin-card">
+      <div class="logo" style="margin: 0 auto 14px;">
+        <svg viewBox="0 0 24 24"><path d="M12 16l-6-6h4V4h4v6h4l-6 6zm-7 2h14v2H5v-2z"/></svg>
+      </div>
+      <h2>TubeVault Web Access</h2>
+      <p class="subtitle" style="margin-top:6px;">Enter the 6-digit PIN shown in TubeVault on your phone.</p>
+      <form id="pinForm">
+        <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off" required />
+        <button class="btn btn-primary" style="width:100%;" type="submit">Unlock</button>
+      </form>
+      <div id="pinError" class="error-box hidden"></div>
+    </div>
+  </div>
+
+  <!-- Player Modal -->
+  <div id="playerModal" class="modal hidden" onclick="if(event.target===this) closePlayer()">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <div id="playerTitle" class="item-title" style="margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+          <div id="playerSub" class="subtitle"></div>
+        </div>
+        <div class="row">
+          <a id="playerDownloadBtn" class="btn btn-secondary btn-sm" href="#">Save to PC</a>
+          <button class="btn btn-secondary btn-sm" onclick="closePlayer()">Close</button>
+        </div>
+      </div>
+      <div id="playerBody" class="modal-media"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M12 16l-6-6h4V4h4v6h4l-6 6zm-7 2h14v2H5v-2z"/></svg>
+        </div>
+        <div>
+          <h1>TubeVault</h1>
+          <div class="subtitle">Browser Control &amp; Offline Media Streamer</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="pill"><span class="dot"></span>Connected · <span id="ytVer">yt-dlp</span></span>
+        <button id="lockBtn" class="btn btn-secondary btn-sm hidden" onclick="logout()">Lock</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="fetch" onclick="switchTab('fetch')">Fetch</button>
+      <button class="tab-btn" data-tab="queue" onclick="switchTab('queue')">Queue <span id="queueBadge" class="badge">0</span></button>
+      <button class="tab-btn" data-tab="library" onclick="switchTab('library')">Library <span id="libBadge" class="badge">0</span></button>
+    </nav>
+
+    <!-- FETCH TAB -->
+    <section id="tab-fetch">
+      <div class="card">
+        <form id="fetchForm" class="row" style="flex-wrap:nowrap;">
+          <input id="urlInput" type="url" placeholder="Paste YouTube or supported video URL…" required />
+          <button id="fetchBtn" class="btn btn-primary" type="submit">Fetch Video</button>
+        </form>
+        <div id="fetchError" class="error-box hidden"></div>
+        <div class="subtitle" style="margin-top:10px;">
+          Only download media you own or have permission to save. Downloads save directly to your phone's <b>Downloads/TubeVault</b> folder.
+        </div>
+      </div>
+
+      <div id="previewCard" class="card hidden">
+        <div class="preview">
+          <div class="thumb-wrap">
+            <img id="prevThumb" alt="Video thumbnail" />
+            <span id="prevDuration" class="duration"></span>
+          </div>
+          <div>
+            <div id="prevTitle" style="font-size:18px; font-weight:700;"></div>
+            <div id="prevMeta" class="subtitle" style="margin-top:4px;"></div>
+
+            <div class="section-label">Type</div>
+            <div class="chips" id="kindChips">
+              <button type="button" class="chip active" data-kind="VIDEO" onclick="setKind('VIDEO')">Video</button>
+              <button type="button" class="chip" data-kind="AUDIO" onclick="setKind('AUDIO')">Audio Only</button>
+            </div>
+
+            <div id="videoOptions">
+              <div class="section-label">Container</div>
+              <div class="chips" id="containerChips">
+                <button type="button" class="chip active" data-ext="mp4" onclick="setVideoExt('mp4')">MP4</button>
+                <button type="button" class="chip" data-ext="mkv" onclick="setVideoExt('mkv')">MKV</button>
+                <button type="button" class="chip" data-ext="webm" onclick="setVideoExt('webm')">WEBM</button>
+              </div>
+              <div class="section-label">Quality</div>
+              <div class="chips" id="qualityChips"></div>
+            </div>
+
+            <div id="audioOptions" class="hidden">
+              <div class="section-label">Audio Format</div>
+              <div class="chips" id="audioChips">
+                <button type="button" class="chip active" data-ext="m4a" onclick="setAudioExt('m4a')">M4A</button>
+                <button type="button" class="chip" data-ext="mp3" onclick="setAudioExt('mp3')">MP3</button>
+                <button type="button" class="chip" data-ext="opus" onclick="setAudioExt('opus')">OPUS</button>
+              </div>
+            </div>
+
+            <div class="toggles">
+              <label><input type="checkbox" id="optThumb" checked /> Embed thumbnail</label>
+              <label><input type="checkbox" id="optMeta" checked /> Embed metadata</label>
+              <label id="subToggleWrap"><input type="checkbox" id="optSubs" /> Embed subtitles</label>
+            </div>
+
+            <div class="row" style="margin-top:16px;">
+              <button id="enqueueBtn" class="btn btn-primary" onclick="enqueueDownload()">Download to Phone</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEUE TAB -->
+    <section id="tab-queue" class="hidden">
+      <div id="queueList" class="list"></div>
+    </section>
+
+    <!-- LIBRARY TAB -->
+    <section id="tab-library" class="hidden">
+      <div class="card" style="padding:14px;">
+        <div class="row">
+          <input id="libSearch" type="search" placeholder="Search saved videos or creator…" oninput="renderLibrary()" style="flex:1; min-width:200px;" />
+          <div class="subtitle" id="libStorage">0 MB</div>
+        </div>
+        <div class="chips" id="libFilters" style="margin-top:10px;">
+          <button class="chip active" data-filter="ALL" onclick="setLibFilter('ALL')">All</button>
+          <button class="chip" data-filter="VIDEO" onclick="setLibFilter('VIDEO')">Videos</button>
+          <button class="chip" data-filter="AUDIO" onclick="setLibFilter('AUDIO')">Audio</button>
+          <button class="chip" data-filter="FAV" onclick="setLibFilter('FAV')">Favorites</button>
+        </div>
+      </div>
+      <div id="libList" class="list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const state = {
+      activeTab: 'fetch',
+      authRequired: false,
+      fetched: null,
+      mediaKind: 'VIDEO',
+      videoExt: 'mp4',
+      audioExt: 'm4a',
+      qualityKey: 'FHD_1080',
+      queue: [],
+      library: [],
+      totalBytes: 0,
+      libFilter: 'ALL'
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function formatBytes(b) {
+      if (!b || b <= 0) return '0 B';
+      const u = ['B','KB','MB','GB'];
+      let i = 0, v = b;
+      while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i >= 2 ? 1 : 0)} ${u[i]}`;
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }
+      });
+      if (res.status === 401) {
+        $('authOverlay').classList.remove('hidden');
+        throw new Error('Authentication required');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    async function bootstrap() {
+      try {
+        const res = await fetch('/api/health');
+        const info = await res.json();
+        state.authRequired = !!info.authRequired;
+        $('ytVer').textContent = info.ytDlpVersion || 'yt-dlp';
+        $('lockBtn').classList.toggle('hidden', !state.authRequired);
+        if (info.authRequired && !info.authenticated) {
+          $('authOverlay').classList.remove('hidden');
+          return;
+        }
+        $('authOverlay').classList.add('hidden');
+        await Promise.all([loadQueue(), loadLibrary()]);
+      } catch (e) {
+        showToast('Could not connect to TubeVault server');
+      }
+    }
+
+    $('pinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('pinError').classList.add('hidden');
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: $('pinInput').value.trim() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Incorrect PIN');
+        $('pinInput').value = '';
+        $('authOverlay').classList.add('hidden');
+        await Promise.all([loadQueue(), loadLibrary()]);
+      } catch (err) {
+        $('pinError').textContent = err.message;
+        $('pinError').classList.remove('hidden');
+      }
+    });
+
+    async function logout() {
+      await fetch('/api/logout', { method: 'POST' });
+      $('authOverlay').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['fetch', 'queue', 'library'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== tab));
+      if (tab === 'queue') loadQueue();
+      if (tab === 'library') loadLibrary();
+    }
+
+    $('fetchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = $('urlInput').value.trim();
+      if (!url) return;
+      $('fetchError').classList.add('hidden');
+      $('fetchBtn').disabled = true;
+      $('fetchBtn').textContent = 'Fetching…';
+      try {
+        const meta = await api('/api/fetch', {
+          method: 'POST',
+          body: JSON.stringify({ url })
+        });
+        state.fetched = meta;
+        renderPreview(meta);
+      } catch (err) {
+        $('fetchError').textContent = err.message;
+        $('fetchError').classList.remove('hidden');
+      } finally {
+        $('fetchBtn').disabled = false;
+        $('fetchBtn').textContent = 'Fetch Video';
+      }
+    });
+
+    function renderPreview(meta) {
+      $('previewCard').classList.remove('hidden');
+      $('prevTitle').textContent = meta.title;
+      $('prevMeta').textContent = [meta.uploader, meta.viewCountLabel, meta.uploadDate].filter(Boolean).join(' · ');
+      $('prevThumb').src = meta.thumbnailUrl || '';
+      $('prevThumb').style.display = meta.thumbnailUrl ? 'block' : 'none';
+      $('prevDuration').textContent = meta.durationLabel || '';
+      $('prevDuration').style.display = meta.durationSeconds > 0 ? 'block' : 'none';
+
+      const presets = meta.qualityPresets || [{ key: 'BEST', label: 'Best', sizeLabel: 'Auto size' }];
+      if (!presets.some(p => p.key === state.qualityKey)) {
+        state.qualityKey = presets[0].key;
+      }
+      $('qualityChips').innerHTML = presets.map(p =>
+        `<button type="button" class="chip ${p.key === state.qualityKey ? 'active' : ''}" onclick="setQuality('${esc(p.key)}')">${esc(p.label)} <span style="opacity:.7;font-size:11px;">(${esc(p.sizeLabel)})</span></button>`
+      ).join('');
+    }
+
+    function setKind(kind) {
+      state.mediaKind = kind;
+      document.querySelectorAll('#kindChips .chip').forEach(c => c.classList.toggle('active', c.dataset.kind === kind));
+      $('videoOptions').classList.toggle('hidden', kind !== 'VIDEO');
+      $('audioOptions').classList.toggle('hidden', kind !== 'AUDIO');
+      $('subToggleWrap').classList.toggle('hidden', kind !== 'VIDEO');
+    }
+    function setVideoExt(ext) {
+      state.videoExt = ext;
+      document.querySelectorAll('#containerChips .chip').forEach(c => c.classList.toggle('active', c.dataset.ext === ext));
+    }
+    function setAudioExt(ext) {
+      state.audioExt = ext;
+      document.querySelectorAll('#audioChips .chip').forEach(c => c.classList.toggle('active', c.dataset.ext === ext));
+    }
+    function setQuality(key) {
+      state.qualityKey = key;
+      if (state.fetched) renderPreview(state.fetched);
+    }
+
+    async function enqueueDownload() {
+      const meta = state.fetched;
+      if (!meta) return;
+      $('enqueueBtn').disabled = true;
+      try {
+        await api('/api/downloads', {
+          method: 'POST',
+          body: JSON.stringify({
+            url: meta.sourceUrl,
+            videoId: meta.id,
+            title: meta.title,
+            uploader: meta.uploader,
+            thumbnailUrl: meta.thumbnailUrl || '',
+            durationSeconds: meta.durationSeconds || 0,
+            mediaKind: state.mediaKind,
+            containerExt: state.mediaKind === 'AUDIO' ? state.audioExt : state.videoExt,
+            quality: state.qualityKey,
+            embedThumbnail: $('optThumb').checked,
+            embedMetadata: $('optMeta').checked,
+            embedSubtitles: $('optSubs').checked
+          })
+        });
+        showToast('Added to phone download queue');
+        await loadQueue();
+        switchTab('queue');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        $('enqueueBtn').disabled = false;
+      }
+    }
+
+    async function loadQueue() {
+      try {
+        const data = await api('/api/queue');
+        state.queue = data.items || [];
+        const activeCount = state.queue.filter(i => ['QUEUED','PREPARING','DOWNLOADING','MERGING'].includes(i.status)).length;
+        $('queueBadge').textContent = activeCount;
+        renderQueue();
+      } catch (_) {}
+    }
+
+    function renderQueue() {
+      const list = $('queueList');
+      if (!state.queue.length) {
+        list.innerHTML = `<div class="empty">No active or queued downloads.<br><span class="subtitle">Paste a link in the Fetch tab to download to your phone.</span></div>`;
+        return;
+      }
+      list.innerHTML = state.queue.map(item => {
+        const isActive = ['QUEUED','PREPARING','DOWNLOADING','MERGING'].includes(item.status);
+        const pct = Math.max(0, Math.min(100, Math.round(item.progressPercent || 0)));
+        const speedEta = [item.speedLabel, item.etaLabel].filter(Boolean).join(' · ');
+        return `
+          <div class="item-card">
+            <div class="thumb-wrap">
+              ${item.thumbnailUrl ? `<img src="${esc(item.thumbnailUrl)}" alt="" />` : 'MEDIA'}
+              ${item.durationSeconds > 0 ? `<span class="duration">${esc(item.durationLabel)}</span>` : ''}
+            </div>
+            <div>
+              <div class="item-title">${esc(item.title)}</div>
+              <div class="item-meta">
+                <span class="status-tag status-${esc(item.status)}">${esc(item.status === 'DOWNLOADING' ? pct + '%' : item.status)}</span>
+                <span>${esc(item.formatLabel)}</span>
+                ${speedEta ? `<span>${esc(speedEta)}</span>` : ''}
+              </div>
+              ${isActive ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+              ${item.errorMessage ? `<div class="error-box" style="margin-top:8px;padding:7px 10px;">${esc(item.errorMessage)}</div>` : ''}
+            </div>
+            <div class="item-actions">
+              ${isActive
+                ? `<button class="btn btn-danger btn-sm" onclick="queueAction('${esc(item.id)}','cancel')">Cancel</button>`
+                : `<button class="btn btn-secondary btn-sm" onclick="queueAction('${esc(item.id)}','retry')">Retry</button>
+                   <button class="btn btn-danger btn-sm" onclick="queueAction('${esc(item.id)}','delete')">Remove</button>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function queueAction(id, action) {
+      try {
+        if (action === 'delete') {
+          await api(`/api/queue/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        } else {
+          await api(`/api/queue/${encodeURIComponent(id)}/${action}`, { method: 'POST' });
+        }
+        await loadQueue();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadLibrary() {
+      try {
+        const data = await api('/api/library');
+        state.library = data.items || [];
+        state.totalBytes = data.totalStorageBytes || 0;
+        $('libBadge').textContent = state.library.length;
+        $('libStorage').textContent = `${state.library.length} items · ${formatBytes(state.totalBytes)}`;
+        renderLibrary();
+      } catch (_) {}
+    }
+
+    function setLibFilter(f) {
+      state.libFilter = f;
+      document.querySelectorAll('#libFilters .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const q = ($('libSearch').value || '').trim().toLowerCase();
+      const filtered = state.library.filter(item => {
+        if (state.libFilter === 'VIDEO' && item.mediaKind !== 'VIDEO') return false;
+        if (state.libFilter === 'AUDIO' && item.mediaKind !== 'AUDIO') return false;
+        if (state.libFilter === 'FAV' && !item.isFavorite) return false;
+        if (q && !item.title.toLowerCase().includes(q) && !item.uploader.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const list = $('libList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">No matching media files on your phone.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(item => `
+        <div class="item-card">
+          <div class="thumb-wrap" style="cursor:pointer;" onclick="openPlayer('${esc(item.id)}')">
+            ${item.thumbnailUrl ? `<img src="${esc(item.thumbnailUrl)}" alt="" />` : esc(item.mediaKind)}
+            ${item.durationSeconds > 0 ? `<span class="duration">${esc(item.durationLabel)}</span>` : ''}
+          </div>
+          <div>
+            <div class="item-title">${esc(item.title)}</div>
+            <div class="item-meta">
+              <span>${esc(item.uploader)}</span>
+              <span>·</span>
+              <span>${esc(item.formatLabel)}</span>
+              <span>·</span>
+              <span>${esc(item.sizeLabel)}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-primary btn-sm" onclick="openPlayer('${esc(item.id)}')">Play</button>
+            <a class="btn btn-secondary btn-sm" href="${esc(item.downloadUrl)}">Save</a>
+            <button class="btn btn-secondary btn-sm" onclick="toggleFav('${esc(item.id)}')">${item.isFavorite ? '★' : '☆'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLib('${esc(item.id)}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openPlayer(id) {
+      const item = state.library.find(i => i.id === id);
+      if (!item) return;
+      $('playerTitle').textContent = item.title;
+      $('playerSub').textContent = `${item.uploader} · ${item.formatLabel}`;
+      $('playerDownloadBtn').href = item.downloadUrl;
+      $('playerBody').innerHTML = item.mediaKind === 'AUDIO'
+        ? `<audio controls autoplay src="${esc(item.streamUrl)}"></audio>`
+        : `<video controls autoplay playsinline src="${esc(item.streamUrl)}"></video>`;
+      $('playerModal').classList.remove('hidden');
+    }
+
+    function closePlayer() {
+      $('playerBody').innerHTML = '';
+      $('playerModal').classList.add('hidden');
+    }
+
+    async function toggleFav(id) {
+      try {
+        await api(`/api/library/${encodeURIComponent(id)}/favorite`, { method: 'POST' });
+        await loadLibrary();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteLib(id) {
+      if (!confirm('Delete this item and remove the file from your phone?')) return;
+      try {
+        await api(`/api/library/${encodeURIComponent(id)}?deleteFile=true`, { method: 'DELETE' });
+        showToast('Deleted');
+        await loadLibrary();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    bootstrap();
+    setInterval(() => {
+      if ($('authOverlay').classList.contains('hidden')) {
+        if (state.activeTab === 'queue' || state.queue.some(i => ['QUEUED','PREPARING','DOWNLOADING','MERGING'].includes(i.status))) {
+          loadQueue();
+        }
+        if (state.activeTab === 'library') {
+          loadLibrary();
+        }
+      }
+    }, 2500);
+  </script>
+</body>
+</html>

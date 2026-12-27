@@ -107,6 +107,19 @@ class SettingsViewModel(
         settingsDataStore.updateYtDlpChannel(channel)
     }
 
+    fun setWebAccessPort(port: Int) = viewModelScope.launch {
+        settingsDataStore.updateWebAccessPort(port)
+    }
+
+    fun setWebAccessRequirePin(required: Boolean) = viewModelScope.launch {
+        settingsDataStore.updateWebAccessRequirePin(required)
+    }
+
+    fun regenerateWebAccessPin() = viewModelScope.launch {
+        val pin = settingsDataStore.regenerateWebAccessPin()
+        _messages.emit("New Web Access PIN: $pin")
+    }
+
     fun updateYtDlp() {
         if (_isUpdatingEngine.value) return
         _isUpdatingEngine.value = true

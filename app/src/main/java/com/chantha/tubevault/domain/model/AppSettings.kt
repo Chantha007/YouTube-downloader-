@@ -30,5 +30,8 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val dynamicColor: Boolean = false,
     val ytDlpChannel: YtDlpChannel = YtDlpChannel.STABLE,
-    val ytDlpVersion: String = "Bundled"
+    val ytDlpVersion: String = "Bundled",
+    val webAccessPort: Int = 8080,
+    val webAccessRequirePin: Boolean = true,
+    val webAccessPin: String = ""
 )

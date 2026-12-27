@@ -72,8 +72,14 @@ import com.chantha.tubevault.data.local.SearchHistoryEntity
 import com.chantha.tubevault.domain.model.PlaybackItem
 import com.chantha.tubevault.domain.model.VideoMetadata
 import com.chantha.tubevault.domain.util.FormatUtils
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.chantha.tubevault.domain.util.UrlParser
+import com.chantha.tubevault.service.WebServerService
 import com.chantha.tubevault.ui.components.MediaThumbnail
+import com.chantha.tubevault.ui.components.WebAccessBottomSheet
 
 @Composable
 fun HomeScreen(
@@ -84,6 +90,8 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val history by viewModel.recentHistory.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val serverState by WebServerService.state.collectAsStateWithLifecycle()
+    var showWebSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 
@@ -137,7 +145,7 @@ fun HomeScreen(
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.headlineSmall,
@@ -148,6 +156,20 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+                        Surface(
+                            color = if (serverState.isRunning) MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            IconButton(onClick = { showWebSheet = true }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Language,
+                                    contentDescription = "Web Access (Wi-Fi)",
+                                    tint = if (serverState.isRunning) MaterialTheme.colorScheme.secondary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
@@ -388,6 +410,30 @@ fun HomeScreen(
             settings = settings,
             onDismiss = viewModel::dismissFormatSheet,
             onConfirmDownload = viewModel::enqueueDownload
+        )
+    }
+
+    if (showWebSheet) {
+        WebAccessBottomSheet(
+            settings = settings,
+            serverState = serverState,
+            onDismiss = { showWebSheet = false },
+            onToggleServer = { enabled ->
+                if (enabled) {
+                    WebServerService.start(context, settings.webAccessPort)
+                } else {
+                    WebServerService.stop(context)
+                }
+            },
+            onSelectPort = { port ->
+                viewModel.setWebAccessPort(port)
+                if (serverState.isRunning) {
+                    WebServerService.start(context, port)
+                }
+            },
+            onToggleRequirePin = viewModel::setWebAccessRequirePin,
+            onRegeneratePin = viewModel::regenerateWebAccessPin,
+            onShowMessage = onShowMessage
         )
     }
 }

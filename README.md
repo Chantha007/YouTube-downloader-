@@ -43,17 +43,27 @@
 - **Touch gestures**: double-tap left/right to seek ±10s, vertical swipe left for brightness, vertical swipe right for volume.
 - Controls for playback speed (`0.5x`–`2.0x`), repeat mode (`Off` / `One` / `All`), aspect ratio (`Fit` / `Zoom` / `Stretch`), control lock, and sleep timer (`15` / `30` / `45` / `60` min).
 
-### 5. Settings & Maintenance
+### 5. Browser Access (Wi-Fi Web Dashboard)
+- Toggle **Web Access (Wi-Fi)** from the globe button in the **Fetch** header or inside **Settings** to open TubeVault from any PC, Mac, tablet, or phone browser on the same Wi-Fi/hotspot (`http://<phone-ip>:8080`).
+- Zero-CDN self-contained dark dashboard served from `app/src/main/assets/web/index.html`.
+- **Fetch & Download**: Paste links, pick video quality/container or audio format, and enqueue downloads directly onto the phone.
+- **Live Queue**: Auto-refreshing progress bars, speed/ETA, cancel, retry, and remove.
+- **Library Streaming & Save to PC**: Stream saved videos/audio right in the browser with full **HTTP Range (`206 Partial Content`)** seeking, or save files directly to your computer.
+- **Security**: Optional 6-digit PIN protection (enabled by default, auto-generated, regeneratable) using `HttpOnly; SameSite=Lax` session cookies, with all media referenced solely by UUID.
+- Configurable port (`8080`, `8888`, `9090`) and Android 14/15 foreground service (`WebServerService`) with a persistent **Stop** notification action.
+
+### 6. Settings & Maintenance
 - Default quality, video container, audio format, embedding toggles, Wi-Fi only, Aria2c, and concurrency slider.
 - Default playback speed, remember position, and auto-play next toggles.
 - Theme mode (`System` / `Dark` / `Light`) and optional Material You dynamic color (Android 12+).
-- In-app **yt-dlp updater** (`Stable` / `Nightly`) and staging cache cleaner.
+- In-app **yt-dlp updater** (`Stable` / `Nightly`), silent startup staleness refresh, and staging cache cleaner.
 
 ---
 
 ## Architecture
 
 ```text
+app/src/main/assets/web/index.html  # Offline responsive browser dashboard
 app/src/main/java/com/chantha/tubevault/
 ├── TubeVaultApp.kt                 # Application + DI bootstrap + notification channels
 ├── MainActivity.kt                 # Edge-to-edge host, runtime permissions, Share Intent, PiP
@@ -66,9 +76,14 @@ app/src/main/java/com/chantha/tubevault/
 │   ├── engine/YtDlpEngine.kt       # Thread-safe youtubedl-android wrapper (yt-dlp + FFmpeg + Aria2c)
 │   ├── storage/MediaStorePublisher.kt # Atomic MediaStore & legacy Downloads publishing
 │   └── repository/                 # DownloadRepository, MediaRepository
+├── server/
+│   ├── LocalWebServer.kt           # Embedded HTTP/1.1 server (REST API + 206 Range streaming)
+│   ├── HttpRangeParser.kt          # Byte-range header parser (unit tested)
+│   └── NetworkAddressUtils.kt      # LAN IPv4 discovery helper
 ├── service/
 │   ├── DownloadForegroundService.kt # Queued background downloads (dataSync)
 │   ├── DownloadNotificationHelper.kt
+│   ├── WebServerService.kt         # Hosts LocalWebServer in foreground (dataSync)
 │   └── PlaybackService.kt          # Media3 MediaSessionService (mediaPlayback)
 └── ui/
     ├── theme/                      # Material 3 obsidian dark & crisp light themes
@@ -77,8 +92,8 @@ app/src/main/java/com/chantha/tubevault/
     ├── downloads/                  # Live queue & progress management
     ├── library/                    # Searchable offline library + local SAF import
     ├── player/                     # Full-featured ExoPlayer with gestures & PiP
-    ├── settings/                   # DataStore prefs, yt-dlp updater, cache cleanup
-    └── components/                 # MediaThumbnail, EmptyStateView, StatusBadge
+    ├── settings/                   # DataStore prefs, Web Access, yt-dlp updater, cache cleanup
+    └── components/                 # MediaThumbnail, EmptyStateView, StatusBadge, WebAccessSheet
 ```
 
 ---

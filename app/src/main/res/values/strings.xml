@@ -11,5 +11,7 @@
     <string name="download_complete_channel_desc">Notifies when a video or audio download finishes</string>
     <string name="playback_channel_name">Media Playback</string>
     <string name="playback_channel_desc">Controls for background audio and video playback</string>
+    <string name="web_server_channel_name">Web Access Server</string>
+    <string name="web_server_channel_desc">Shows the active local browser URL while Wi-Fi Web Access is running</string>
     <string name="rights_notice">Only download media you own or have permission to save (such as Creative Commons or public-domain content). DRM-protected streams are never bypassed.</string>
 </resources>
