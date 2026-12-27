@@ -45,6 +45,16 @@ class DownloadRepository(
     fun observeTotalCompletedBytes(): Flow<Long> =
         downloadDao.observeTotalCompletedBytes()
 
+    suspend fun updateYtDlpEngine(channel: com.chantha.tubevault.domain.model.YtDlpChannel = com.chantha.tubevault.domain.model.YtDlpChannel.NIGHTLY): Result<String> {
+        return engine.updateEngine(channel).onSuccess {
+            val ver = engine.getVersion()
+            if (ver.isNotBlank() && ver != "Unavailable") {
+                settingsDataStore.updateYtDlpVersion(ver)
+            }
+            settingsDataStore.updateYtDlpChannel(channel)
+        }
+    }
+
     suspend fun fetchMetadata(url: String): Result<VideoMetadata> {
         return engine.fetchMetadata(url).onSuccess { meta ->
             downloadDao.upsertHistory(

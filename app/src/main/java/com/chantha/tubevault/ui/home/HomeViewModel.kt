@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val urlInput: String = "",
     val isFetching: Boolean = false,
+    val isUpdatingEngine: Boolean = false,
     val fetchedMetadata: VideoMetadata? = null,
     val showFormatSheet: Boolean = false,
     val errorMessage: String? = null
@@ -105,6 +106,30 @@ class HomeViewModel(
                         it.copy(
                             isFetching = false,
                             errorMessage = error.message ?: "Could not load video details."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun updateEngineAndRetry() {
+        val currentUrl = _uiState.value.urlInput.trim()
+        if (_uiState.value.isUpdatingEngine || _uiState.value.isFetching) return
+        _uiState.update { it.copy(isUpdatingEngine = true, errorMessage = null) }
+        viewModelScope.launch {
+            downloadRepository.updateYtDlpEngine()
+                .onSuccess { msg ->
+                    _events.emit(HomeEvent.ShowMessage(msg))
+                    _uiState.update { it.copy(isUpdatingEngine = false) }
+                    if (currentUrl.isNotBlank()) {
+                        fetchVideoInfo(currentUrl)
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isUpdatingEngine = false,
+                            errorMessage = err.message ?: "Failed to update yt-dlp engine."
                         )
                     }
                 }

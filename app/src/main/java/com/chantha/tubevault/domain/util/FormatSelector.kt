@@ -25,9 +25,9 @@ object FormatSelector {
             VideoContainer.MKV -> ""
         }
         return if (extFilter.isNotEmpty()) {
-            "bv*$heightFilter$extFilter+ba[ext=m4a]/bv*$heightFilter+ba/b$heightFilter$extFilter/b$heightFilter/b"
+            "bv*$heightFilter$extFilter+ba[ext=m4a]/bv*$heightFilter+ba/b$heightFilter$extFilter/b$heightFilter/bv*+ba/b"
         } else {
-            "bv*$heightFilter+ba/b$heightFilter/b"
+            "bv*$heightFilter+ba/b$heightFilter/bv*+ba/b"
         }
     }
 

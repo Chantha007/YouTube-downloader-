@@ -231,7 +231,7 @@ fun HomeScreen(
                                     focusManager.clearFocus()
                                     viewModel.fetchVideoInfo()
                                 },
-                                enabled = !state.isFetching && state.urlInput.isNotBlank(),
+                                enabled = !state.isFetching && !state.isUpdatingEngine && state.urlInput.isNotBlank(),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.weight(1.4f).height(46.dp)
                             ) {
@@ -251,20 +251,50 @@ fun HomeScreen(
                             }
                         }
 
-                        AnimatedVisibility(visible = state.errorMessage != null) {
+                        AnimatedVisibility(visible = state.errorMessage != null || state.isUpdatingEngine) {
                             Surface(
-                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.14f),
+                                color = if (state.isUpdatingEngine) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                else MaterialTheme.colorScheme.error.copy(alpha = 0.14f),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(top = 12.dp)
                             ) {
-                                Text(
-                                    text = state.errorMessage.orEmpty(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(12.dp)
-                                )
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    if (state.isUpdatingEngine) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                            Spacer(modifier = Modifier.width(10.dp))
+                                            Text(
+                                                text = "Updating yt-dlp engine (Nightly) & retrying…",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        }
+                                    } else {
+                                        val msg = state.errorMessage.orEmpty()
+                                        Text(
+                                            text = msg,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                        if (msg.contains("format", ignoreCase = true) || msg.contains("yt-dlp", ignoreCase = true)) {
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            TextButton(
+                                                onClick = viewModel::updateEngineAndRetry,
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = "Update Engine & Retry",
+                                                    style = MaterialTheme.typography.labelLarge
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

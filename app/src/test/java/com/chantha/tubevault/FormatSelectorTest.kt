@@ -16,10 +16,12 @@ class FormatSelectorTest {
         val mp4Selector = FormatSelector.buildVideoSelector(VideoQualityPreset.FHD_1080, VideoContainer.MP4)
         assertTrue(mp4Selector.contains("[height<=1080]"))
         assertTrue(mp4Selector.contains("[ext=mp4]"))
+        assertTrue(mp4Selector.endsWith("/bv*+ba/b"))
 
         val mkvSelector = FormatSelector.buildVideoSelector(VideoQualityPreset.HD_720, VideoContainer.MKV)
         assertTrue(mkvSelector.contains("[height<=720]"))
         assertTrue(!mkvSelector.contains("[ext=mkv]"))
+        assertTrue(mkvSelector.endsWith("/bv*+ba/b"))
     }
 
     @Test
