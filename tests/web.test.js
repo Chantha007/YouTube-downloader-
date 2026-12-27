@@ -73,6 +73,7 @@ test('api/health returns capabilities JSON and rejects POST', () => {
   const getRes = createMockRes();
   healthHandler({ method: 'GET' }, getRes);
   assert.equal(getRes.statusCode, 200);
+  assert.equal(getRes.headers['Cache-Control'], 'no-store');
   assert.equal(getRes.body.ok, true);
   assert.equal(getRes.body.capabilities.youtubeEmbedPlayer, true);
   assert.equal(getRes.body.capabilities.serverSideYtDlpDownload, false);
@@ -87,10 +88,12 @@ test('api/oembed rejects non-YouTube URLs and unsupported methods', async () => 
   const badMethod = createMockRes();
   await oembedHandler({ method: 'POST', query: {} }, badMethod);
   assert.equal(badMethod.statusCode, 405);
+  assert.equal(badMethod.headers['Cache-Control'], 'no-store');
 
   const badUrl = createMockRes();
   await oembedHandler({ method: 'GET', query: { url: 'http://169.254.169.254/latest/meta-data' } }, badUrl);
   assert.equal(badUrl.statusCode, 400);
+  assert.equal(badUrl.headers['Cache-Control'], 'no-store');
 
   const missingUrl = createMockRes();
   await oembedHandler({ method: 'GET', query: {} }, missingUrl);

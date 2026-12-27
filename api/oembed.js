@@ -8,6 +8,7 @@ import {
  * Strictly validates that the target is a canonical YouTube watch URL to prevent SSRF.
  */
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method not allowed' });
@@ -47,6 +48,7 @@ export default async function handler(req, res) {
     }
 
     const data = await upstream.json();
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json({
       id: videoId,
       canonicalUrl,

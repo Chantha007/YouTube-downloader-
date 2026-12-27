@@ -1,0 +1,17 @@
+# Exclude Android / Gradle files so Vercel deploys only the web app and API functions
+app/
+gradle/
+.gradle/
+.kotlin/
+.github/
+build.gradle.kts
+settings.gradle.kts
+gradle.properties
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+tests/
+README.md
+.git/
